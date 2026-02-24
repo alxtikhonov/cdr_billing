@@ -167,6 +167,7 @@ class ShardStats:
     duplicates: int = 0
     unrated: int = 0
     no_peer: int = 0
+    cost_unknown: int = 0
     rated_ok: int = 0
     elapsed_sec: float = 0.0
     malformed_by_reason: dict = field(default_factory=dict)
@@ -178,6 +179,7 @@ class ShardStats:
         self.duplicates += other.duplicates
         self.unrated += other.unrated
         self.no_peer += other.no_peer
+        self.cost_unknown += other.cost_unknown
         self.rated_ok += other.rated_ok
         self.elapsed_sec = max(self.elapsed_sec, other.elapsed_sec)
         for reason, count in other.malformed_by_reason.items():
