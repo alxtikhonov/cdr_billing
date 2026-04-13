@@ -1,0 +1,104 @@
+import glob
+import json
+import os
+
+import pytest
+
+from cdr_billing.cli import main
+
+
+def test_generate_cli(tmp_path, capsys):
+    out_dir = tmp_path / "data"
+    rc = main(
+        [
+            "generate", "--vendor", "medio", "--count", "500",
+            "--output-dir", str(out_dir), "--seed", "3",
+        ]
+    )
+    assert rc == 0
+    captured = capsys.readouterr()
+    printed_path = captured.out.strip()
+    assert os.path.exists(printed_path)
+
+
+def test_run_cli_requires_inputs(tmp_path, capsys):
+    rc = main(["run", "--output-dir", str(tmp_path / "out")])
+    assert rc == 2
+    captured = capsys.readouterr()
+    assert "no inputs given" in captured.err
+
+
+def test_run_cli_end_to_end(tmp_path, capsys, reference_paths):
+    data_dir = tmp_path / "data"
+    main(["generate", "--vendor", "medio", "--count", "1000", "--output-dir", str(data_dir),
+          "--seed", "5", "--malformed-rate", "0", "--duplicate-rate", "0"])
+    capsys.readouterr()
+
+    out_dir = tmp_path / "out"
+    rc = main(
+        [
+            "run",
+            "--medio", str(data_dir / "medio_part000.cdr"),
+            "--workers", "1",
+            "--output-dir", str(out_dir),
+            "--rate-deck", reference_paths["rate_deck"],
+            "--routing-table", reference_paths["routing_table"],
+            "--country-prefixes", reference_paths["country_prefixes"],
+        ]
+    )
+    assert rc == 0
+    captured = capsys.readouterr()
+    summary = json.loads(captured.out)
+    assert summary["rated_ok"] == 1000
+    assert os.path.exists(out_dir / "aggregate_report.csv")
+
+
+def test_aggregate_cli(tmp_path, capsys, reference_paths):
+    data_dir = tmp_path / "data"
+    out_dir = tmp_path / "out"
+    main(["generate", "--vendor", "medio", "--count", "300", "--output-dir", str(data_dir),
+          "--seed", "6", "--malformed-rate", "0", "--duplicate-rate", "0"])
+    capsys.readouterr()
+    main(
+        [
+            "run", "--medio", str(data_dir / "medio_part000.cdr"), "--workers", "1",
+            "--output-dir", str(out_dir),
+            "--rate-deck", reference_paths["rate_deck"],
+            "--routing-table", reference_paths["routing_table"],
+            "--country-prefixes", reference_paths["country_prefixes"],
+        ]
+    )
+    capsys.readouterr()
+
+    duckdb = pytest.importorskip("duckdb")
+    out_csv = tmp_path / "agg.csv"
+    rc = main(
+        ["aggregate", "--input-glob", str(out_dir / "rated" / "*.parquet"),
+         "--output-csv", str(out_csv)]
+    )
+    assert rc == 0
+    assert out_csv.exists()
+
+
+def test_dedup_verify_cli(tmp_path, capsys, reference_paths):
+    duckdb = pytest.importorskip("duckdb")
+    data_dir = tmp_path / "data"
+    out_dir = tmp_path / "out"
+    main(["generate", "--vendor", "medio", "--count", "300", "--output-dir", str(data_dir),
+          "--seed", "7", "--malformed-rate", "0", "--duplicate-rate", "0"])
+    capsys.readouterr()
+    main(
+        [
+            "run", "--medio", str(data_dir / "medio_part000.cdr"), "--workers", "1",
+            "--output-dir", str(out_dir),
+            "--rate-deck", reference_paths["rate_deck"],
+            "--routing-table", reference_paths["routing_table"],
+            "--country-prefixes", reference_paths["country_prefixes"],
+        ]
+    )
+    capsys.readouterr()
+
+    rc = main(["dedup-verify", "--input-glob", str(out_dir / "rated" / "*.parquet")])
+    assert rc == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["cross_shard_duplicate_rows"] == 0
