@@ -51,7 +51,6 @@ def _env_bool(name: str, default: bool) -> bool:
 @dataclass
 class PipelineConfig:
     workers: int = 1
-    chunk_bytes: int = 16 * 1024 * 1024  # 16 MiB per shard, before newline alignment
     output_dir: str = "./output"
     output_format: str = "parquet"  # "parquet" | "csv"
     engine: str = "python"  # "python" | "duckdb"
@@ -65,8 +64,6 @@ class PipelineConfig:
     country_prefix_path: str = "./reference/country_prefixes.csv"
 
     default_currency: str = "USD"
-    default_increment_sec: int = 60
-    default_min_duration_sec: int = 0
 
     log_level: str = "INFO"
     quarantine_sample_limit: int = 1000  # cap rows written to duplicate/malformed samples
@@ -78,7 +75,6 @@ class PipelineConfig:
 
         return cls(
             workers=_env_int("WORKERS", os.cpu_count() or 1),
-            chunk_bytes=_env_int("CHUNK_BYTES", 16 * 1024 * 1024),
             output_dir=os.environ.get("OUTPUT_DIR", "./output"),
             output_format=os.environ.get("OUTPUT_FORMAT", "parquet"),
             engine=os.environ.get("ENGINE", "python"),
@@ -93,8 +89,6 @@ class PipelineConfig:
                 "COUNTRY_PREFIX_PATH", "./reference/country_prefixes.csv"
             ),
             default_currency=os.environ.get("DEFAULT_CURRENCY", "USD"),
-            default_increment_sec=_env_int("DEFAULT_INCREMENT_SEC", 60),
-            default_min_duration_sec=_env_int("DEFAULT_MIN_DURATION_SEC", 0),
             log_level=os.environ.get("LOG_LEVEL", "INFO"),
             quarantine_sample_limit=_env_int("QUARANTINE_SAMPLE_LIMIT", 1000),
         )

@@ -1,0 +1,57 @@
+# Batch pipeline, not a long-running service -- these are convenience
+# `docker compose run` targets rather than something you `up`.
+#
+#   docker compose run --rm generate
+#   docker compose run --rm run
+#   docker compose run --rm cdr-billing aggregate --input-glob /app/output/rated/*.parquet
+#
+services:
+  # Base image / ad-hoc command runner: `docker compose run --rm cdr-billing <args>`
+  cdr-billing:
+    build: .
+    image: cdr-billing:local
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data:/app/data
+      - ./output:/app/output
+      - ./reference:/app/reference
+    command: ["--help"]
+
+  # Generates ~200k synthetic Medio CDRs across 4 files under ./data
+  generate:
+    build: .
+    image: cdr-billing:local
+    volumes:
+      - ./data:/app/data
+    command:
+      [
+        "generate", "--vendor", "medio", "--count", "200000",
+        "--output-dir", "/app/data", "--parts", "4", "--seed", "42",
+        "--malformed-rate", "0.001", "--duplicate-rate", "0.0005"
+      ]
+
+  # Runs the full pipeline over whatever is in ./data, writes to ./output
+  run:
+    build: .
+    image: cdr-billing:local
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data:/app/data
+      - ./output:/app/output
+      - ./reference:/app/reference
+    command:
+      [
+        "run",
+        "--medio", "/app/data/medio_part*.cdr",
+        "--sonus", "/app/data/sonus_part*.csv",
+        "--workers", "4",
+        "--output-dir", "/app/output",
+        "--rate-deck", "/app/reference/rate_deck.csv",
+        "--routing-table", "/app/reference/routing_table.csv",
+        "--country-prefixes", "/app/reference/country_prefixes.csv",
+        "--engine", "duckdb"
+      ]
