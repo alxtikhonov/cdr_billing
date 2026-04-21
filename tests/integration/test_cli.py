@@ -1,4 +1,3 @@
-import glob
 import json
 import os
 
@@ -70,7 +69,7 @@ def test_aggregate_cli(tmp_path, capsys, reference_paths):
     )
     capsys.readouterr()
 
-    duckdb = pytest.importorskip("duckdb")
+    pytest.importorskip("duckdb")
     out_csv = tmp_path / "agg.csv"
     rc = main(
         ["aggregate", "--input-glob", str(out_dir / "rated" / "*.parquet"),
@@ -81,7 +80,7 @@ def test_aggregate_cli(tmp_path, capsys, reference_paths):
 
 
 def test_dedup_verify_cli(tmp_path, capsys, reference_paths):
-    duckdb = pytest.importorskip("duckdb")
+    pytest.importorskip("duckdb")
     data_dir = tmp_path / "data"
     out_dir = tmp_path / "out"
     main(["generate", "--vendor", "medio", "--count", "300", "--output-dir", str(data_dir),

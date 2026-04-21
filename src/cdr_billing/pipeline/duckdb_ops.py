@@ -116,7 +116,8 @@ def reconcile_duckdb(ours_glob: str, theirs_glob: str) -> dict:
         )
         SELECT
             COUNT(*) FILTER (WHERE o.call_id IS NOT NULL AND t.call_id IS NOT NULL) AS matched,
-            COUNT(*) FILTER (WHERE o.call_id IS NOT NULL AND t.call_id IS NULL) AS missing_in_theirs,
+            COUNT(*) FILTER (WHERE o.call_id IS NOT NULL AND t.call_id IS NULL)
+                AS missing_in_theirs,
             COUNT(*) FILTER (WHERE o.call_id IS NULL AND t.call_id IS NOT NULL) AS missing_in_ours,
             COALESCE(SUM(o.charge_micros), 0) AS total_our_charge_micros,
             COALESCE(SUM(t.charge_micros), 0) AS total_their_charge_micros

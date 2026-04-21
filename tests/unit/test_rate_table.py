@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from cdr_billing.rating.rate_table import RateEntry, RateTable, WILDCARD_CARRIER
+from cdr_billing.rating.rate_table import WILDCARD_CARRIER, RateEntry, RateTable
 
 
 def make_entry(prefix, carrier=WILDCARD_CARRIER, rate="0.01", increment=60, min_dur=0,

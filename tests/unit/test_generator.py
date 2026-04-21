@@ -3,7 +3,7 @@ import gzip
 import pytest
 
 from cdr_billing.errors import MalformedCDRError
-from cdr_billing.generator.synthetic import generate_part, generate_parallel
+from cdr_billing.generator.synthetic import generate_parallel, generate_part
 from cdr_billing.parsers.medio import MedioParser
 from cdr_billing.parsers.sonus import SonusParser
 
@@ -78,7 +78,8 @@ def test_duplicate_rate_is_approximately_respected(tmp_path):
 
 def test_gzip_output(tmp_path):
     out = tmp_path / "medio.cdr.gz"
-    generate_part("medio", 200, str(out), seed=9, gzip_output=True, malformed_rate=0, duplicate_rate=0)
+    generate_part("medio", 200, str(out), seed=9, gzip_output=True,
+                  malformed_rate=0, duplicate_rate=0)
     lines = _read_lines(str(out), gz=True)
     assert len(lines) == 200
 

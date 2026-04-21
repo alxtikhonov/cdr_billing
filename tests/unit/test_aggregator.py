@@ -3,7 +3,7 @@ from datetime import datetime
 import pytest
 
 from cdr_billing.aggregation.aggregator import Aggregator, CountryLookup
-from cdr_billing.models import CallDisposition, NormalizedCDR, RatedCDR, SwitchVendor
+from cdr_billing.models import NormalizedCDR, RatedCDR, SwitchVendor
 
 
 @pytest.fixture

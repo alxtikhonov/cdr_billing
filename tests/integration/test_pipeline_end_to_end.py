@@ -1,5 +1,4 @@
 import csv
-import glob
 import os
 
 import pytest
@@ -160,12 +159,12 @@ def test_multi_file_multi_worker_sharding(tmp_path, reference_paths, workers):
 def test_duckdb_dedup_verify_finds_cross_shard_duplicates_workers1_has_none(
     tmp_path, reference_paths
 ):
-    duckdb = pytest.importorskip("duckdb")
+    pytest.importorskip("duckdb")
     from cdr_billing.pipeline.duckdb_ops import dedup_verify
 
     inputs = _generate_inputs(tmp_path, n_medio=20000, n_sonus=0, duplicate_rate=0.02)
     config = _make_config(tmp_path, reference_paths, workers=1)
-    result = run_pipeline(inputs, config)
+    run_pipeline(inputs, config)
     glob_pattern = os.path.join(config.output_dir, "rated", "*.parquet")
     report = dedup_verify(glob_pattern)
     # workers=1 -> single shard -> in-shard dedup is already exhaustive

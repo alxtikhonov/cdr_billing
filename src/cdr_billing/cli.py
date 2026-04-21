@@ -42,7 +42,9 @@ def _cmd_generate(args: argparse.Namespace) -> int:
     return 0
 
 
-def _parse_input_args(medio: Optional[List[str]], sonus: Optional[List[str]]) -> List[Tuple[str, str]]:
+def _parse_input_args(
+    medio: Optional[List[str]], sonus: Optional[List[str]]
+) -> List[Tuple[str, str]]:
     inputs: List[Tuple[str, str]] = []
     for pattern in medio or []:
         matches = sorted(glob.glob(pattern)) or [pattern]
@@ -77,7 +79,9 @@ def _cmd_run(args: argparse.Namespace) -> int:
         print("error: no inputs given, pass --medio/--sonus (file paths or globs)", file=sys.stderr)
         return 2
 
-    logger.info("starting pipeline run: %d input file(s), %d worker(s)", len(inputs), config.workers)
+    logger.info(
+        "starting pipeline run: %d input file(s), %d worker(s)", len(inputs), config.workers
+    )
     result = run_pipeline(inputs, config)
     print(json.dumps(result.summary(), indent=2))
 
@@ -90,7 +94,10 @@ def _cmd_run(args: argparse.Namespace) -> int:
             print("duckdb cross-shard dedup verification:")
             print(json.dumps(report, indent=2))
         else:
-            print("duckdb post-processing requires --output-format parquet; skipped", file=sys.stderr)
+            print(
+                "duckdb post-processing requires --output-format parquet; skipped",
+                file=sys.stderr,
+            )
 
     return 0
 
@@ -99,7 +106,8 @@ def _cmd_aggregate(args: argparse.Namespace) -> int:
     from cdr_billing.pipeline.duckdb_ops import aggregate_duckdb
 
     rows = aggregate_duckdb(args.input_glob, output_csv=args.output_csv)
-    print(f"{len(rows)} aggregate rows" + (f" written to {args.output_csv}" if args.output_csv else ""))
+    suffix = f" written to {args.output_csv}" if args.output_csv else ""
+    print(f"{len(rows)} aggregate rows" + suffix)
     if not args.output_csv:
         for row in rows[:20]:
             print(json.dumps(row, default=str))
@@ -162,7 +170,9 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     p_dv.add_argument("--input-glob", required=True)
     p_dv.set_defaults(func=_cmd_dedup_verify)
 
-    p_rec = sub.add_parser("reconcile", help="reconcile rated output against a counterparty dataset")
+    p_rec = sub.add_parser(
+        "reconcile", help="reconcile rated output against a counterparty dataset"
+    )
     p_rec.add_argument("--ours-glob", required=True)
     p_rec.add_argument("--theirs-glob", required=True)
     p_rec.set_defaults(func=_cmd_reconcile)

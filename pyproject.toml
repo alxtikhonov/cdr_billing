@@ -44,3 +44,14 @@ pythonpath = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py39"
+
+[tool.ruff.lint]
+# Conservative rule set on purpose: pyflakes (F), pycodestyle errors (E),
+# import sorting (I). Deliberately *not* enabling pyupgrade (UP) or
+# flake8-datetimez (DTZ) -- this project intentionally targets Python 3.9
+# (no PEP 604 `X | None` unions, no PEP 585 assumptions beyond what 3.9
+# actually supports) and intentionally uses naive UTC datetimes
+# throughout (see README "Known limitations"), so those two families of
+# suggestions would fight the project's actual design decisions rather
+# than catch real bugs.
+select = ["E", "F", "I"]

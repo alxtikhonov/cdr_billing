@@ -22,7 +22,7 @@ from __future__ import annotations
 import os
 import time
 from dataclasses import dataclass
-from typing import List, NamedTuple, Optional
+from typing import List, NamedTuple
 
 from cdr_billing.aggregation.aggregator import Aggregator, CountryLookup
 from cdr_billing.dedup.dedup import DedupStats, create_deduplicator

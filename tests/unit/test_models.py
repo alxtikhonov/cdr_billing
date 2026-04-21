@@ -44,7 +44,8 @@ def test_normalized_cdr_equality_from_dataclass():
 
 def test_shard_stats_merge():
     a = ShardStats(lines_read=10, parsed_ok=8, malformed=2, malformed_by_reason={"BAD_NUMBER": 2})
-    b = ShardStats(lines_read=5, parsed_ok=4, malformed=1, malformed_by_reason={"BAD_NUMBER": 1, "BAD_DURATION": 1})
+    b = ShardStats(lines_read=5, parsed_ok=4, malformed=1,
+                   malformed_by_reason={"BAD_NUMBER": 1, "BAD_DURATION": 1})
     a.merge(b)
     assert a.lines_read == 15
     assert a.parsed_ok == 12
