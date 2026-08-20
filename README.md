@@ -238,7 +238,12 @@ Deliberate design decisions, and what they cost:
   the package installs and runs unmodified on any 3.9+ interpreter,
   which matters for organizations that haven't upgraded their billing
   infrastructure's Python version in a while — not a hypothetical
-  constraint in telecom.
+  constraint in telecom. This isn't an assumption: the full test suite
+  (136 tests) and a complete CLI smoke test (`generate` → `run --engine
+  duckdb` → `aggregate`, multiprocessing included) were run against a
+  real CPython 3.9.25 interpreter (via `uv python install 3.9`, since
+  this project was built on a newer base OS with no 3.9 package
+  available) — not just checked for 3.10+ syntax by eye.
 - **Integer micros instead of float or Decimal for money.** Exact,
   fast, and every currency amount is just an `int`. Cost: every
   external boundary (CSV rate deck, JSON summaries, reports) has an
