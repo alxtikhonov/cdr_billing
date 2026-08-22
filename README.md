@@ -1,7 +1,6 @@
-<!-- Update OWNER/REPO below after pushing this to GitHub for the CI badge to resolve. -->
 # CDR Billing — Medio & Sonus rating/billing pipeline
 
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![CI](https://github.com/alxtikhonov/cdr_billing/actions/workflows/ci.yml/badge.svg)](https://github.com/alxtikhonov/cdr_billing/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -103,7 +102,7 @@ At a glance:
 ## Quick start
 
 ```bash
-git clone <this-repo> && cd voip-cdr-billing
+git clone https://github.com/alxtikhonov/cdr_billing.git && cd cdr_billing
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[duckdb,dev]"
 
