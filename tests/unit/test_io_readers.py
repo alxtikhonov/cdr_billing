@@ -76,7 +76,7 @@ def test_empty_file(tmp_path):
 def test_gzip_file_is_single_shard(tmp_path):
     lines = make_lines(200)
     path = tmp_path / "data.cdr.gz"
-    with gzip.open(str(path), "wt", encoding="utf-8") as fh:
+    with gzip.open(str(path), "wt", encoding="utf-8", newline="\n") as fh:
         for line in lines:
             fh.write(line + "\n")
 
@@ -84,7 +84,7 @@ def test_gzip_file_is_single_shard(tmp_path):
     assert len(shards) == 1
 
     reconstructed = [
-        line.rstrip("\n") for line in iter_lines_in_range(str(path), *shards[0])
+        line.rstrip("\r\n") for line in iter_lines_in_range(str(path), *shards[0])
     ]
     assert reconstructed == lines
 

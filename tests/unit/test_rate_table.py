@@ -85,3 +85,20 @@ def test_load_csv_missing_column_raises(tmp_path):
     csv_path.write_text("prefix,rate_per_min\n1,0.01\n")
     with pytest.raises(ValueError):
         RateTable.load_csv(str(csv_path))
+
+
+def test_load_csv_parses_decimal_amounts_exactly(tmp_path):
+    csv_path = tmp_path / "rates.csv"
+    csv_path.write_text(
+        "prefix,carrier,rate_per_min,increment_sec,min_duration_sec,connect_fee,currency,effective_from\n"
+        "44,*,0.009350,60,0,0.000001,USD,2026-01-01\n"
+        "49,*,0.0000005,60,0,0.0000004,USD,2026-01-01\n"
+    )
+    table = RateTable.load_csv(str(csv_path))
+    uk = table.match("447911123456", "ANY")
+    assert uk.rate_micros_per_min == 9350
+    assert uk.connect_fee_micros == 1
+    # Half-up quantization to whole micros: 0.5 -> 1, 0.4 -> 0.
+    germany = table.match("491234567890", "ANY")
+    assert germany.rate_micros_per_min == 1
+    assert germany.connect_fee_micros == 0

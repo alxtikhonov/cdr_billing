@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import csv
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import FrozenSet, List, Optional
 
 
@@ -33,7 +34,13 @@ class RouteEntry:
 
 
 def _to_micros(amount_str: str) -> int:
-    return round(float(amount_str) * 1_000_000)
+    """Parse a decimal currency string into integer micros without binary floats."""
+    try:
+        amount = Decimal(amount_str.strip())
+    except InvalidOperation as exc:
+        raise ValueError(f"invalid decimal amount: {amount_str!r}") from exc
+    micros = (amount * 1_000_000).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    return int(micros)
 
 
 class RoutingTable:

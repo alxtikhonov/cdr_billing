@@ -73,6 +73,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
         config.country_prefix_path = args.country_prefixes
     if args.dedup_strategy is not None:
         config.dedup_strategy = args.dedup_strategy
+    if args.engine is not None:
+        config.engine = args.engine
 
     inputs = _parse_input_args(args.medio, args.sonus)
     if not inputs:
@@ -85,7 +87,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
     result = run_pipeline(inputs, config)
     print(json.dumps(result.summary(), indent=2))
 
-    if args.engine == "duckdb":
+    if config.engine == "duckdb":
         from cdr_billing.pipeline.duckdb_ops import dedup_verify
 
         rated_glob = f"{config.output_dir}/rated/*.{config.output_format}"
@@ -157,7 +159,14 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--routing-table", default=None)
     p_run.add_argument("--country-prefixes", default=None)
     p_run.add_argument("--dedup-strategy", choices=["bloom", "exact", "none"], default=None)
-    p_run.add_argument("--engine", choices=["python", "duckdb"], default="python")
+    p_run.add_argument(
+        "--engine",
+        choices=["python", "duckdb"],
+        default=None,
+        help="python (default) or duckdb; duckdb adds an exact cross-shard dedup "
+        "verification pass over rated Parquet. Falls back to the ENGINE env var, "
+        "then 'python'.",
+    )
     p_run.add_argument("--env-file", default=None)
     p_run.set_defaults(func=_cmd_run)
 
