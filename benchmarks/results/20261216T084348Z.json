@@ -1,0 +1,93 @@
+{
+  "timestamp": "2026-12-16 08:43 UTC",
+  "hardware": {
+    "cpu_count": 12,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.10",
+    "machine": "AMD64"
+  },
+  "record_count": 500000,
+  "worker_scaling": [
+    {
+      "workers": 1,
+      "lines_read": 500000,
+      "elapsed_sec": 40.585,
+      "rows_per_sec": 12319.9
+    },
+    {
+      "workers": 2,
+      "lines_read": 500000,
+      "elapsed_sec": 28.071,
+      "rows_per_sec": 17812.3
+    },
+    {
+      "workers": 4,
+      "lines_read": 500000,
+      "elapsed_sec": 17.814,
+      "rows_per_sec": 28067.7
+    },
+    {
+      "workers": 8,
+      "lines_read": 500000,
+      "elapsed_sec": 11.325,
+      "rows_per_sec": 44148.5
+    },
+    {
+      "workers": 12,
+      "lines_read": 500000,
+      "elapsed_sec": 11.388,
+      "rows_per_sec": 43904.5
+    }
+  ],
+  "dedup_strategy": [
+    {
+      "dedup_strategy": "none",
+      "lines_read": 300000,
+      "elapsed_sec": 18.998,
+      "rows_per_sec": 15791.1
+    },
+    {
+      "dedup_strategy": "bloom",
+      "lines_read": 300000,
+      "elapsed_sec": 19.078,
+      "rows_per_sec": 15724.7
+    },
+    {
+      "dedup_strategy": "exact",
+      "lines_read": 300000,
+      "elapsed_sec": 18.939,
+      "rows_per_sec": 15840.7
+    }
+  ],
+  "output_format": [
+    {
+      "output_format": "parquet",
+      "lines_read": 300000,
+      "elapsed_sec": 27.834,
+      "rows_per_sec": 10778.0
+    },
+    {
+      "output_format": "csv",
+      "lines_read": 300000,
+      "elapsed_sec": 22.491,
+      "rows_per_sec": 13338.5
+    }
+  ],
+  "stage_breakdown": [
+    {
+      "stage": "parse only",
+      "elapsed_sec": 4.151,
+      "rows_per_sec": 36138.3
+    },
+    {
+      "stage": "+ dedup/rate/route/aggregate (no write)",
+      "elapsed_sec": 10.843,
+      "rows_per_sec": 13833.3
+    },
+    {
+      "stage": "+ Parquet write (full pipeline)",
+      "elapsed_sec": 17.409,
+      "rows_per_sec": 8616.2
+    }
+  ]
+}

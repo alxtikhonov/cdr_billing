@@ -1,0 +1,250 @@
+{
+  "timestamp": "2026-12-16 08:48 UTC",
+  "hardware": {
+    "cpu_count": 12,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.10",
+    "machine": "AMD64"
+  },
+  "duckdb_version": "2.0.1",
+  "dedup_strategy": "bloom",
+  "duckdb_repeats": 3,
+  "volumes": [
+    {
+      "record_count": 100000,
+      "data_generation_sec": 2.532,
+      "pipeline": [
+        {
+          "workers": 1,
+          "lines_read": 100000,
+          "rated_rows": 99860,
+          "shard_count": 2,
+          "elapsed_sec": 8.992,
+          "rows_per_sec": 11121.2
+        },
+        {
+          "workers": 4,
+          "lines_read": 100000,
+          "rated_rows": 99860,
+          "shard_count": 8,
+          "elapsed_sec": 3.58,
+          "rows_per_sec": 27930.3
+        },
+        {
+          "workers": 8,
+          "lines_read": 100000,
+          "rated_rows": 99860,
+          "shard_count": 16,
+          "elapsed_sec": 2.839,
+          "rows_per_sec": 35224.6
+        }
+      ],
+      "duckdb": {
+        "engine_rows_measured": 99860,
+        "aggregate": {
+          "median_sec": 0.076454,
+          "runs_sec": [
+            0.076454,
+            0.07748,
+            0.0737
+          ],
+          "rows_per_sec": 1306138.0,
+          "aggregate_rows_returned": 1140
+        },
+        "dedup_verify": {
+          "median_sec": 0.102535,
+          "runs_sec": [
+            0.105124,
+            0.102535,
+            0.094017
+          ],
+          "rows_per_sec": 973907.5,
+          "report": {
+            "unique_call_ids": 99860,
+            "cross_shard_duplicate_rows": 0,
+            "duplicate_charge_total": 0.0
+          }
+        },
+        "on_workers": 8,
+        "shard_count": 16
+      }
+    },
+    {
+      "record_count": 250000,
+      "data_generation_sec": 6.082,
+      "pipeline": [
+        {
+          "workers": 1,
+          "lines_read": 250000,
+          "rated_rows": 249611,
+          "shard_count": 2,
+          "elapsed_sec": 23.016,
+          "rows_per_sec": 10862.1
+        },
+        {
+          "workers": 4,
+          "lines_read": 250000,
+          "rated_rows": 249612,
+          "shard_count": 8,
+          "elapsed_sec": 8.787,
+          "rows_per_sec": 28452.7
+        },
+        {
+          "workers": 8,
+          "lines_read": 250000,
+          "rated_rows": 249612,
+          "shard_count": 16,
+          "elapsed_sec": 5.479,
+          "rows_per_sec": 45629.0
+        }
+      ],
+      "duckdb": {
+        "engine_rows_measured": 249612,
+        "aggregate": {
+          "median_sec": 0.070389,
+          "runs_sec": [
+            0.064698,
+            0.070389,
+            0.085268
+          ],
+          "rows_per_sec": 3546199.2,
+          "aggregate_rows_returned": 1140
+        },
+        "dedup_verify": {
+          "median_sec": 0.098267,
+          "runs_sec": [
+            0.101304,
+            0.097446,
+            0.098267
+          ],
+          "rows_per_sec": 2540140.6,
+          "report": {
+            "unique_call_ids": 249611,
+            "cross_shard_duplicate_rows": 1,
+            "duplicate_charge_total": 0.018
+          }
+        },
+        "on_workers": 8,
+        "shard_count": 16
+      }
+    },
+    {
+      "record_count": 500000,
+      "data_generation_sec": 15.663,
+      "pipeline": [
+        {
+          "workers": 1,
+          "lines_read": 500000,
+          "rated_rows": 499280,
+          "shard_count": 2,
+          "elapsed_sec": 35.116,
+          "rows_per_sec": 14238.4
+        },
+        {
+          "workers": 4,
+          "lines_read": 500000,
+          "rated_rows": 499281,
+          "shard_count": 8,
+          "elapsed_sec": 13.246,
+          "rows_per_sec": 37748.0
+        },
+        {
+          "workers": 8,
+          "lines_read": 500000,
+          "rated_rows": 499284,
+          "shard_count": 16,
+          "elapsed_sec": 9.49,
+          "rows_per_sec": 52685.7
+        }
+      ],
+      "duckdb": {
+        "engine_rows_measured": 499284,
+        "aggregate": {
+          "median_sec": 0.061838,
+          "runs_sec": [
+            0.067891,
+            0.057494,
+            0.061838
+          ],
+          "rows_per_sec": 8074012.3,
+          "aggregate_rows_returned": 1140
+        },
+        "dedup_verify": {
+          "median_sec": 0.121189,
+          "runs_sec": [
+            0.143343,
+            0.121189,
+            0.11584
+          ],
+          "rows_per_sec": 4119885.7,
+          "report": {
+            "unique_call_ids": 499280,
+            "cross_shard_duplicate_rows": 4,
+            "duplicate_charge_total": 0.058
+          }
+        },
+        "on_workers": 8,
+        "shard_count": 16
+      }
+    },
+    {
+      "record_count": 1000000,
+      "data_generation_sec": 16.424,
+      "pipeline": [
+        {
+          "workers": 1,
+          "lines_read": 1000000,
+          "rated_rows": 998559,
+          "shard_count": 2,
+          "elapsed_sec": 72.363,
+          "rows_per_sec": 13819.3
+        },
+        {
+          "workers": 4,
+          "lines_read": 1000000,
+          "rated_rows": 998559,
+          "shard_count": 8,
+          "elapsed_sec": 25.647,
+          "rows_per_sec": 38990.9
+        },
+        {
+          "workers": 8,
+          "lines_read": 1000000,
+          "rated_rows": 998559,
+          "shard_count": 16,
+          "elapsed_sec": 15.635,
+          "rows_per_sec": 63957.5
+        }
+      ],
+      "duckdb": {
+        "engine_rows_measured": 998559,
+        "aggregate": {
+          "median_sec": 0.089929,
+          "runs_sec": [
+            0.102531,
+            0.089929,
+            0.086273
+          ],
+          "rows_per_sec": 11103884.4,
+          "aggregate_rows_returned": 1140
+        },
+        "dedup_verify": {
+          "median_sec": 0.261166,
+          "runs_sec": [
+            0.261166,
+            0.247608,
+            0.281502
+          ],
+          "rows_per_sec": 3823472.1,
+          "report": {
+            "unique_call_ids": 998559,
+            "cross_shard_duplicate_rows": 0,
+            "duplicate_charge_total": 0.0
+          }
+        },
+        "on_workers": 8,
+        "shard_count": 16
+      }
+    }
+  ]
+}

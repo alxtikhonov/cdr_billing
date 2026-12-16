@@ -75,7 +75,7 @@ per-row Python string formatting. Parquet is the better default for both
 size and downstream query speed (see next section), with no throughput
 penalty at this scale.
 
-## Stage breakdown (workers=1, 300,000 Medio rows)
+## Stage breakdown (workers=1, 150,000 Medio rows)
 
 | Stage | Elapsed (s) | Rows/sec |
 |---|---|---|
@@ -143,3 +143,94 @@ actual core count and a larger dataset. `--record-count` controls the
 worker-scaling and dedup/format datasets; stage breakdown always uses a
 150k-row (or `record_count/2` if smaller) subset to keep the pure-Python
 line-by-line loop from dominating total runtime.
+
+---
+
+## Second measured run: 12 logical CPUs, Windows 11 (2026-12-16)
+
+Everything above (Run A) was measured on a 1-vCPU Linux sandbox. The section
+below is a second run of the same scripts on a Windows 11 host with 12 logical
+CPUs (AMD Ryzen AI 7 445, 6 cores / 12 threads), Python 3.12.10, PyArrow 26.0.1
+and DuckDB 2.0.1. Raw JSON:
+`benchmarks/results/20261216T084348Z.json` (pipeline tables) and
+`benchmarks/results/engine-comparison-20261216T084900Z.json` (volume and
+DuckDB tables). Full interpretation and reproduction notes:
+[`docs/benchmarks.md`](../docs/benchmarks.md).
+
+### Worker scaling (500,000 records)
+
+| Workers | Rows read | Elapsed (s) | Rows/sec |
+|---|---|---|---|
+| 1 | 500,000 | 40.585 | 12,320 |
+| 2 | 500,000 | 28.071 | 17,812 |
+| 4 | 500,000 | 17.814 | 28,068 |
+| 8 | 500,000 | 11.325 | 44,149 |
+| 12 | 500,000 | 11.388 | 43,905 |
+
+Unlike Run A, throughput rises with worker count: 8 workers reach ~3.6x the
+single-worker rate on this host, and 12 workers (on 6 physical cores) plateau.
+
+### Dedup strategy cost (300,000 records, workers=1)
+
+| Strategy | Elapsed (s) | Rows/sec |
+|---|---|---|
+| none | 18.998 | 15,791 |
+| exact | 18.939 | 15,841 |
+| bloom | 19.078 | 15,725 |
+
+At this scale the three strategies are within noise on this host; Bloom's
+advantage is still memory footprint, not throughput.
+
+### Output format cost (300,000 records, workers=1)
+
+| Format | Elapsed (s) | Rows/sec |
+|---|---|---|
+| parquet | 27.834 | 10,778 |
+| csv | 22.491 | 13,339 |
+
+On this single Windows run CSV wrote faster than Parquet at 300k rows,
+opposite to Run A. This is one run per format with OS/filesystem caching
+effects; Parquet remains the default for schema, compression and DuckDB
+interoperability, not for an unconditional write-speed advantage.
+
+### Stage breakdown (150,000 Medio rows, workers=1)
+
+| Stage | Elapsed (s) | Rows/sec |
+|---|---|---|
+| parse only | 4.151 | 36,138 |
+| + dedup / rate / route / aggregate (no write) | 10.843 | 13,833 |
+| + Parquet write (full pipeline) | 17.409 | 8,616 |
+
+The bottleneck remains the per-record parse/rate/route path rather than
+aggregation. Linear projection from the best Run B rate (44,149 rows/sec):
+10M rows ~3.8 minutes, 100M rows ~37.8 minutes on identical hardware. These
+are extrapolations from a 500k-row run, not measurements at those volumes.
+
+### Throughput vs volume and DuckDB post-processing
+
+`python benchmarks/run_engine_comparison.py` (bloom dedup, DuckDB timings are
+medians of 3 runs after one warm-up, measured over the 8-worker output):
+
+| Records | Pipeline 1w (s) | 1w rows/s | Pipeline 8w (s) | 8w rows/s | DuckDB aggregate (s) | Aggregate rows/s | DuckDB dedup verify (s) | Dedup rows/s |
+|---|---|---|---|---|---|---|---|---|
+| 100,000 | 8.992 | 11,121 | 2.839 | 35,225 | 0.076454 | 1,306,138 | 0.102535 | 973,908 |
+| 250,000 | 23.016 | 10,862 | 5.479 | 45,629 | 0.070389 | 3,546,199 | 0.098267 | 2,540,141 |
+| 500,000 | 35.116 | 14,238 | 9.490 | 52,686 | 0.061838 | 8,074,012 | 0.121189 | 4,119,886 |
+| 1,000,000 | 72.363 | 13,819 | 15.635 | 63,958 | 0.089929 | 11,103,884 | 0.261166 | 3,823,472 |
+
+(4-worker runs are also in the JSON: at 1M records, 25.647 s / 38,991 rows/s.)
+
+`dedup_verify()` found 1 and 4 cross-shard duplicate rows in the 250k and 500k
+8-worker outputs (duplicate charge $0.018 and $0.058 respectively), while the
+100k and 1M outputs had none. This is the shard-local dedup trade-off showing
+up in measured data; `dedup_verify()` reports the duplicates, it does not
+remove them.
+
+**Comparison caveat:** DuckDB only reads already-rated Parquet. It does not
+parse text, rate calls or compute routing margins, so its rows/sec is not
+directly comparable to the end-to-end pipeline rows/sec. The comparison shows
+where time goes: at 1M records the 8-worker pipeline sustains ~64k input
+rows/sec, while DuckDB aggregation and dedup verification over the rated
+output run at ~11.1M and ~3.8M rows/sec respectively. This is consistent with
+Run A's finding that the Python per-record loop, not SQL aggregation, is the
+ceiling. Chart: `assets/benchmarks-volume.svg`.

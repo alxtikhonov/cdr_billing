@@ -223,8 +223,11 @@ def to_markdown(all_results: dict) -> str:
     lines.append(f"_Generated {all_results['timestamp']} on {hw['platform']}, "
                   f"{hw['cpu_count']} CPU(s), Python {hw['python_version']}._")
     lines.append("")
-    lines.append(f"Benchmark dataset: {all_results['record_count']:,} synthetic CDR records "
-                  f"({all_results['record_count'] // 2:,} Medio + {all_results['record_count'] // 2:,} Sonus).")
+    half = all_results["record_count"] // 2
+    lines.append(
+        f"Benchmark dataset: {all_results['record_count']:,} synthetic CDR records "
+        f"({half:,} Medio + {half:,} Sonus)."
+    )
     lines.append("")
 
     lines.append("### Worker scaling")
@@ -232,7 +235,10 @@ def to_markdown(all_results: dict) -> str:
     lines.append("| Workers | Rows read | Elapsed (s) | Rows/sec |")
     lines.append("|---|---|---|---|")
     for r in all_results["worker_scaling"]:
-        lines.append(f"| {r['workers']} | {r['lines_read']:,} | {r['elapsed_sec']} | {r['rows_per_sec']:,} |")
+        lines.append(
+            f"| {r['workers']} | {r['lines_read']:,} | {r['elapsed_sec']} | "
+            f"{r['rows_per_sec']:,} |"
+        )
     lines.append("")
 
     lines.append("### Dedup strategy cost (workers=1)")
@@ -240,7 +246,10 @@ def to_markdown(all_results: dict) -> str:
     lines.append("| Strategy | Rows read | Elapsed (s) | Rows/sec |")
     lines.append("|---|---|---|---|")
     for r in all_results["dedup_strategy"]:
-        lines.append(f"| {r['dedup_strategy']} | {r['lines_read']:,} | {r['elapsed_sec']} | {r['rows_per_sec']:,} |")
+        lines.append(
+            f"| {r['dedup_strategy']} | {r['lines_read']:,} | {r['elapsed_sec']} | "
+            f"{r['rows_per_sec']:,} |"
+        )
     lines.append("")
 
     lines.append("### Output format cost (workers=1)")
@@ -248,7 +257,10 @@ def to_markdown(all_results: dict) -> str:
     lines.append("| Format | Rows read | Elapsed (s) | Rows/sec |")
     lines.append("|---|---|---|---|")
     for r in all_results["output_format"]:
-        lines.append(f"| {r['output_format']} | {r['lines_read']:,} | {r['elapsed_sec']} | {r['rows_per_sec']:,} |")
+        lines.append(
+            f"| {r['output_format']} | {r['lines_read']:,} | {r['elapsed_sec']} | "
+            f"{r['rows_per_sec']:,} |"
+        )
     lines.append("")
 
     lines.append("### Stage breakdown (workers=1, Medio input only)")
