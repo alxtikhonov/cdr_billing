@@ -1,0 +1,25 @@
+{
+  "lines_read": 40000,
+  "parsed_ok": 39954,
+  "malformed": 46,
+  "duplicates": 18,
+  "unrated": 0,
+  "cost_unknown": 0,
+  "rated_ok": 39936,
+  "elapsed_sec": 2.04,
+  "rows_per_sec": 19610.0,
+  "shard_count": 16,
+  "malformed_by_reason": {
+    "BAD_DURATION": 12,
+    "FIELD_COUNT_MISMATCH": 12,
+    "ENCODING_ERROR": 5,
+    "BAD_NUMBER": 13,
+    "BAD_TIMESTAMP": 4
+  }
+}
+duckdb cross-shard dedup verification:
+{
+  "unique_call_ids": 39934,
+  "cross_shard_duplicate_rows": 2,
+  "duplicate_charge_total": 0.076
+}

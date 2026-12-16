@@ -1,0 +1,80 @@
+{
+  "generated_at": "2026-12-16T02:50:09",
+  "generator": {
+    "records_per_vendor": 25000,
+    "seed": 2026,
+    "base_time": "2026-01-15T00:00:00",
+    "malformed_rate": 0.001,
+    "duplicate_rate": 0.0005,
+    "generation": {
+      "medio": {
+        "total_lines": 25000,
+        "valid_lines": 24964,
+        "malformed_lines": 25,
+        "duplicate_lines": 11,
+        "path": "medio_part000.cdr"
+      },
+      "sonus": {
+        "total_lines": 25000,
+        "valid_lines": 24959,
+        "malformed_lines": 30,
+        "duplicate_lines": 11,
+        "path": "sonus_part000.csv"
+      }
+    }
+  },
+  "pipeline": {
+    "workers": 1,
+    "dedup_strategy": "exact",
+    "lines_read": 50000,
+    "malformed": 55,
+    "duplicates": 22,
+    "unrated": 0,
+    "rated_ok": 49923
+  },
+  "counterparty": {
+    "records": 49660,
+    "perturbation": {
+      "seed": 2028,
+      "drop_rate": 0.01,
+      "extra_rate": 0.005,
+      "variance_rate": 0.02,
+      "variance_pct": 0.05
+    }
+  },
+  "python_reconciler": {
+    "tolerances": {
+      "duration_tolerance_sec": 1,
+      "charge_tolerance_micros": 1000
+    },
+    "summary": {
+      "matched_exact": 48882,
+      "matched_with_variance": 528,
+      "missing_in_theirs": 513,
+      "missing_in_ours": 250,
+      "total_our_charge": 1323.03735,
+      "total_their_charge": 1316.115862,
+      "charge_delta": 6.921488
+    },
+    "matched_total": 49410,
+    "missing_in_theirs": 513,
+    "missing_in_ours": 250,
+    "variance_rows": 528,
+    "note": "matched_exact means within tolerance, not necessarily identical; see Reconciler docstring."
+  },
+  "duckdb_reconcile": {
+    "matched": 49410,
+    "missing_in_theirs": 513,
+    "missing_in_ours": 250,
+    "total_our_charge": 1323.03735,
+    "total_their_charge": 1316.115862,
+    "charge_delta": 6.921488
+  },
+  "cross_check": {
+    "matched_equal": true,
+    "missing_in_theirs_equal": true,
+    "missing_in_ours_equal": true,
+    "total_our_charge_equal": true,
+    "total_their_charge_equal": true
+  }
+}
