@@ -9,7 +9,7 @@ description = "High-throughput CDR rating/billing pipeline for Medio & Sonus VoI
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "CDR Billing Contributors" }]
+authors = [{ name = "Al Tikhonou" }]
 classifiers = [
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
