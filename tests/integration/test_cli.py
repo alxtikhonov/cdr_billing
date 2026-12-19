@@ -20,6 +20,43 @@ def test_generate_cli(tmp_path, capsys):
     assert os.path.exists(printed_path)
 
 
+@pytest.mark.parametrize(
+    ("overrides", "message"),
+    [
+        ({"count": -1}, "--count must be >= 0"),
+        ({"parts": 0}, "--parts must be >= 1"),
+        ({"malformed_rate": 1.5}, "--malformed-rate must be between 0 and 1"),
+        ({"duplicate_rate": -0.1}, "--duplicate-rate must be between 0 and 1"),
+        ({"window_hours": 0}, "--window-hours must be >= 1"),
+    ],
+)
+def test_generate_cli_rejects_invalid_arguments(tmp_path, capsys, overrides, message):
+    args = {
+        "count": 10,
+        "parts": 1,
+        "malformed_rate": 0.001,
+        "duplicate_rate": 0.0005,
+        "window_hours": 48,
+    }
+    args.update(overrides)
+    out_dir = tmp_path / "data"
+    rc = main(
+        [
+            "generate",
+            "--vendor", "medio",
+            "--count", str(args["count"]),
+            "--output-dir", str(out_dir),
+            "--parts", str(args["parts"]),
+            "--malformed-rate", str(args["malformed_rate"]),
+            "--duplicate-rate", str(args["duplicate_rate"]),
+            "--window-hours", str(args["window_hours"]),
+        ]
+    )
+    assert rc == 2
+    assert message in capsys.readouterr().err
+    assert not out_dir.exists()
+
+
 def test_run_cli_requires_inputs(tmp_path, capsys):
     rc = main(["run", "--output-dir", str(tmp_path / "out")])
     assert rc == 2

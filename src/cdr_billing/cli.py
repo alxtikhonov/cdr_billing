@@ -23,8 +23,27 @@ from cdr_billing.logging_conf import configure_logging, get_logger
 logger = get_logger(__name__)
 
 
+def _validate_generate_args(args: argparse.Namespace) -> Optional[str]:
+    if args.count < 0:
+        return "--count must be >= 0"
+    if args.parts < 1:
+        return "--parts must be >= 1"
+    if not 0 <= args.malformed_rate <= 1:
+        return "--malformed-rate must be between 0 and 1"
+    if not 0 <= args.duplicate_rate <= 1:
+        return "--duplicate-rate must be between 0 and 1"
+    if args.window_hours < 1:
+        return "--window-hours must be >= 1"
+    return None
+
+
 def _cmd_generate(args: argparse.Namespace) -> int:
     from cdr_billing.generator.synthetic import generate_parallel
+
+    error = _validate_generate_args(args)
+    if error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
 
     paths = generate_parallel(
         vendor=args.vendor,
