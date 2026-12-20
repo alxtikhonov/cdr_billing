@@ -150,10 +150,12 @@ needed. See the worked example in `docs/examples.md`.
   call.
 * **Per-call rounding before aggregation** is intentional and matches
   invoice-style line-item totaling.
-* **`effective_from` is parsed but not yet applied.** `RateEntry.effective_from`
-  is stored as a date, but `RateTable.match()` does not filter by call date;
-  all deck rows are treated as active. Effective-dated rate selection is on
-  the roadmap.
+* **Effective-dated rates use the call's UTC start date.** `RateEntry.effective_from`
+  is inclusive: for a prefix and carrier the newest version on or before
+  `start_time.date()` wins. Carrier-specific entries still beat the wildcard at
+  the same prefix, and a prefix whose only versions are still in the future
+  falls through to a shorter matching prefix. The whole call is rated at the
+  rate active at its start — there is no mid-call proration.
 * **No currency conversion** as described above.
 * **Bloom dedup is not financially exact by default.** A Bloom false positive
   (tunable via `BLOOM_FALSE_POSITIVE_RATE`, default 0.0001) drops a genuinely

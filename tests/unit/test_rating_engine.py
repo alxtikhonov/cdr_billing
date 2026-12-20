@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 import pytest
 
@@ -82,3 +82,29 @@ def test_money_math_is_pure_integer(engine):
     rated = engine.rate(_cdr(duration_sec=600, destination="447911123456"))
     assert isinstance(rated.charge_micros, int)
     assert isinstance(rated.billed_seconds, int)
+
+
+def test_effective_dated_rate_uses_call_start_date():
+    table = RateTable()
+    table.add(make_entry("44", rate="0.02", effective_from=date(2025, 1, 1)))
+    table.add(make_entry("44", rate="0.05", effective_from=date(2026, 2, 1)))
+    engine = RatingEngine(table)
+
+    january = _cdr(duration_sec=60, destination="447911123456")
+    january.start_time = datetime(2026, 1, 31, 23, 59, 59)
+    assert engine.rate(january).rate_micros_per_min == 20000
+
+    february = _cdr(duration_sec=60, destination="447911123456")
+    february.start_time = datetime(2026, 2, 1, 0, 0, 0)
+    assert engine.rate(february).rate_micros_per_min == 50000
+
+
+def test_effective_dated_rate_before_first_version_has_no_route():
+    table = RateTable()
+    table.add(make_entry("44", rate="0.02", effective_from=date(2025, 1, 1)))
+    engine = RatingEngine(table)
+
+    cdr = _cdr(duration_sec=60, destination="447911123456")
+    cdr.start_time = datetime(2024, 12, 31, 23, 59, 59)
+    with pytest.raises(NoRouteFoundError):
+        engine.rate(cdr)

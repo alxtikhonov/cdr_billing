@@ -189,7 +189,7 @@ the post-processing API detail are in
 | Carrier / peer model | `generator/reference_data.py`, `routing/router.py` | 20 synthetic carrier codes shared by origination and termination |
 | Source / destination numbers | `parsers/*`, `models.py` | E.164-style digits, validated on parse |
 | Duration / billing increments | `rating/engine.py` | Minimum-duration floor + round-up increment (e.g. 6/6, 60/60) |
-| Termination rates | `rating/rate_table.py` | CSV-loaded prefix trie, longest-prefix-match, carrier-specific overrides; Decimal → integer micros at load |
+| Termination rates | `rating/rate_table.py` | CSV-loaded prefix trie, longest-prefix-match, carrier-specific overrides, effective-dated versions chosen by the call's UTC start date; Decimal → integer micros at load |
 | Routing | `routing/router.py` | Priority- and cost-ranked LCR candidates with prefix-depth fallback |
 | Peering / margin | `routing/router.py`, `pipeline/worker.py` | Actual termination-peer cost lookup feeds cost and margin; missing cost is counted (`cost_unknown`) |
 | Rating and money math | `rating/engine.py`, `models.py` | Integer-micros arithmetic, connect fees, unanswered calls rated at zero charge |
@@ -501,9 +501,10 @@ Deliberate design choices and what they cost:
   rows; there is no FX conversion, and the aggregator bucket key does not
   include currency, so mixing currencies in one rate deck would sum
   incompatible units. All sample reference data is USD.
-- **`effective_from` is parsed but not applied.** All rate-deck rows are
-  treated as active regardless of call date; effective-dated rate selection is
-  not implemented.
+- **Effective-dated rates use the naive UTC call start date.** Rate lookup
+  picks the newest `effective_from` on or before `start_time.date()`; a call
+  is rated wholly at the rate active at its start (no mid-call proration). See
+  [Financial accuracy](docs/financial-accuracy.md).
 - **DuckDB reconciliation has no variance classification** (matched/missing
   counts and totals only); use the pure-Python `Reconciler` when per-call
   tolerance details are needed. `reconcile_duckdb()` assumes unique `call_id`
@@ -530,8 +531,6 @@ Deliberate design choices and what they cost:
 
 ## Roadmap
 
-- Effective-dated rate selection (use `RateEntry.effective_from` and time
-  windows during rating).
 - Multi-currency support: currency per rate/bucket and FX normalization so
   mixed-currency decks cannot sum incompatible amounts.
 - Timezone-aware parsing and per-switch clock configuration (naive UTC is a

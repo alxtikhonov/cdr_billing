@@ -8,6 +8,10 @@ intends to follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Effective-dated rate selection: `RateTable.match()` now picks the newest
+  `effective_from` on or before the call's UTC start date; future versions are
+  ignored, and lookup falls back to a shorter prefix or the wildcard carrier
+  when the more specific entry is not active yet.
 - Portfolio documentation refresh:
   - repository cover image (`assets/cover.png`) at the top of the README;
   - static pipeline architecture diagram (`assets/architecture.svg`) matching

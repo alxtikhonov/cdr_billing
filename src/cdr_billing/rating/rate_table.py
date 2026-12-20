@@ -15,6 +15,13 @@ Longest-prefix-match semantics, in order of priority:
    regardless of carrier.
 2. Among entries sharing the same (longest) prefix, a carrier-specific
    entry wins over the wildcard ("*") entry for that prefix.
+3. Only entries whose ``effective_from`` is on or before the call's UTC start
+   date are eligible. When a prefix/carrier has several versions, the newest
+   eligible one wins. If the longest prefix has no eligible entry yet, a
+   shorter eligible prefix is used.
+
+Pass ``when=None`` to ``match`` to select the latest version regardless of
+date (legacy behaviour for callers without a CDR).
 """
 from __future__ import annotations
 
@@ -22,7 +29,7 @@ import csv
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
-from typing import Optional
+from typing import List, Optional
 
 WILDCARD_CARRIER = "*"
 
@@ -93,14 +100,43 @@ class RateTable:
         node = self._root
         for digit in entry.prefix:
             node = node.setdefault(digit, {})
-        node.setdefault("$", {})[entry.carrier] = entry
+        versions = node.setdefault("$", {}).setdefault(entry.carrier, [])
+        for index, existing in enumerate(versions):
+            if existing.effective_from == entry.effective_from:
+                # Re-adding a row for the same prefix/carrier/date replaces it
+                # instead of leaving two versions that could never be ordered.
+                versions[index] = entry
+                return
+        versions.append(entry)
+        versions.sort(key=lambda candidate: candidate.effective_from)
         self._entry_count += 1
 
     def __len__(self) -> int:
         return self._entry_count
 
-    def match(self, destination: str, carrier: str) -> Optional[RateEntry]:
-        """Return the best matching RateEntry, or None if no prefix matches."""
+    @staticmethod
+    def _eligible(
+        versions: Optional[List[RateEntry]], when: Optional[date]
+    ) -> Optional[RateEntry]:
+        """Return the latest version effective on or before ``when``."""
+        if not versions:
+            return None
+        if when is None:
+            return versions[-1]
+        for entry in reversed(versions):
+            if entry.effective_from <= when:
+                return entry
+        return None
+
+    def match(
+        self, destination: str, carrier: str, when: Optional[date] = None
+    ) -> Optional[RateEntry]:
+        """Return the best matching RateEntry, or None if no prefix matches.
+
+        ``when`` is the call date (UTC). Entries with a later
+        ``effective_from`` are skipped; with ``None`` the latest version of
+        each prefix/carrier is used.
+        """
         node = self._root
         best: Optional[RateEntry] = None
         for digit in destination:
@@ -110,7 +146,9 @@ class RateTable:
             node = nxt
             entries = node.get("$")
             if entries:
-                candidate = entries.get(carrier) or entries.get(WILDCARD_CARRIER)
+                candidate = self._eligible(entries.get(carrier), when)
+                if candidate is None:
+                    candidate = self._eligible(entries.get(WILDCARD_CARRIER), when)
                 if candidate is not None:
                     best = candidate
         return best

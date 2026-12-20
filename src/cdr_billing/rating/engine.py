@@ -24,7 +24,9 @@ class RatingEngine:
         self.default_currency = default_currency
 
     def rate(self, cdr: NormalizedCDR) -> RatedCDR:
-        entry = self.rate_table.match(cdr.destination_number, cdr.term_carrier)
+        entry = self.rate_table.match(
+            cdr.destination_number, cdr.term_carrier, cdr.start_time.date()
+        )
         if entry is None:
             raise NoRouteFoundError(cdr.destination_number, cdr.term_carrier)
 
