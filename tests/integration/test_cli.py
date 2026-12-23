@@ -6,6 +6,13 @@ import pytest
 from cdr_billing.cli import main
 
 
+def test_version_flag(capsys):
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--version"])
+    assert excinfo.value.code == 0
+    assert capsys.readouterr().out.strip() == "cdr-billing 0.1.0"
+
+
 def test_generate_cli(tmp_path, capsys):
     out_dir = tmp_path / "data"
     rc = main(

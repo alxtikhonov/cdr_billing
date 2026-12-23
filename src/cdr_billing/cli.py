@@ -16,6 +16,7 @@ import json
 import sys
 from typing import List, Optional, Tuple
 
+from cdr_billing import __version__
 from cdr_billing.config import PipelineConfig
 from cdr_billing.errors import CDRBillingError
 from cdr_billing.logging_conf import configure_logging, get_logger
@@ -154,6 +155,7 @@ def _cmd_reconcile(args: argparse.Namespace) -> int:
 def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="cdr-billing", description="CDR rating/billing pipeline")
     parser.add_argument("--log-level", default="INFO")
+    parser.add_argument("--version", action="version", version=f"cdr-billing {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_gen = sub.add_parser("generate", help="generate synthetic Medio/Sonus CDR files")
