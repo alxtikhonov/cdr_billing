@@ -1,4 +1,5 @@
 import gzip
+from datetime import datetime
 
 import pytest
 
@@ -18,8 +19,13 @@ def _read_lines(path, gz=False):
 def test_generate_part_reproducible(tmp_path, vendor):
     out1 = tmp_path / "a.out"
     out2 = tmp_path / "b.out"
-    stats1 = generate_part(vendor, 500, str(out1), seed=7, malformed_rate=0, duplicate_rate=0)
-    stats2 = generate_part(vendor, 500, str(out2), seed=7, malformed_rate=0, duplicate_rate=0)
+    base_time = datetime(2024, 1, 1)
+    stats1 = generate_part(
+        vendor, 500, str(out1), seed=7, malformed_rate=0, duplicate_rate=0, base_time=base_time
+    )
+    stats2 = generate_part(
+        vendor, 500, str(out2), seed=7, malformed_rate=0, duplicate_rate=0, base_time=base_time
+    )
     assert _read_lines(str(out1)) == _read_lines(str(out2))
     assert stats1.valid_lines == stats2.valid_lines == 500
 
