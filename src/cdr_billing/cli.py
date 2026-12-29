@@ -14,6 +14,7 @@ import argparse
 import glob
 import json
 import sys
+from pathlib import Path
 from typing import List, Optional, Tuple
 
 from cdr_billing import __version__
@@ -136,19 +137,28 @@ def _cmd_aggregate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _print_or_write_report(report: dict, output: Optional[str]) -> None:
+    encoded = json.dumps(report, indent=2)
+    if output is None:
+        print(encoded)
+        return
+    path = Path(output)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(encoded + "\n", encoding="utf-8")
+    print(f"report written to {path}")
+
+
 def _cmd_dedup_verify(args: argparse.Namespace) -> int:
     from cdr_billing.pipeline.duckdb_ops import dedup_verify
 
-    report = dedup_verify(args.input_glob)
-    print(json.dumps(report, indent=2))
+    _print_or_write_report(dedup_verify(args.input_glob), args.output)
     return 0
 
 
 def _cmd_reconcile(args: argparse.Namespace) -> int:
     from cdr_billing.pipeline.duckdb_ops import reconcile_duckdb
 
-    report = reconcile_duckdb(args.ours_glob, args.theirs_glob)
-    print(json.dumps(report, indent=2))
+    _print_or_write_report(reconcile_duckdb(args.ours_glob, args.theirs_glob), args.output)
     return 0
 
 
@@ -198,6 +208,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
 
     p_dv = sub.add_parser("dedup-verify", help="exact cross-shard duplicate check via DuckDB")
     p_dv.add_argument("--input-glob", required=True)
+    p_dv.add_argument("--output", default=None, help="write the JSON report to this path")
     p_dv.set_defaults(func=_cmd_dedup_verify)
 
     p_rec = sub.add_parser(
@@ -205,6 +216,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     )
     p_rec.add_argument("--ours-glob", required=True)
     p_rec.add_argument("--theirs-glob", required=True)
+    p_rec.add_argument("--output", default=None, help="write the JSON report to this path")
     p_rec.set_defaults(func=_cmd_reconcile)
 
     return parser

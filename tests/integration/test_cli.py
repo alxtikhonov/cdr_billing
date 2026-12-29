@@ -147,6 +147,35 @@ def test_dedup_verify_cli(tmp_path, capsys, reference_paths):
     assert report["cross_shard_duplicate_rows"] == 0
 
 
+def test_dedup_verify_cli_writes_output_file(tmp_path, capsys, reference_paths):
+    pytest.importorskip("duckdb")
+    data_dir = tmp_path / "data"
+    out_dir = tmp_path / "out"
+    main(["generate", "--vendor", "medio", "--count", "300", "--output-dir", str(data_dir),
+          "--seed", "9", "--malformed-rate", "0", "--duplicate-rate", "0"])
+    capsys.readouterr()
+    main(
+        [
+            "run", "--medio", str(data_dir / "medio_part000.cdr"), "--workers", "1",
+            "--output-dir", str(out_dir),
+            "--rate-deck", reference_paths["rate_deck"],
+            "--routing-table", reference_paths["routing_table"],
+            "--country-prefixes", reference_paths["country_prefixes"],
+        ]
+    )
+    capsys.readouterr()
+
+    report_path = tmp_path / "reports" / "dedup.json"
+    rc = main(
+        ["dedup-verify", "--input-glob", str(out_dir / "rated" / "*.parquet"),
+         "--output", str(report_path)]
+    )
+    assert rc == 0
+    assert report_path.exists()
+    report = json.loads(report_path.read_text())
+    assert report["cross_shard_duplicate_rows"] == 0
+
+
 def test_run_cli_engine_flag_triggers_duckdb_dedup_verification(
     tmp_path, capsys, reference_paths
 ):
